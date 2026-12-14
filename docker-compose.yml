@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agenticai-app
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      - PORT=3000
+      - SANDBOX_IMAGE=${SANDBOX_IMAGE:-node:22-alpine}
+      - SANDBOX_IDLE_TIMEOUT_MS=${SANDBOX_IDLE_TIMEOUT_MS:-600000}
+    volumes:
+      # Allows the app to spin up isolated sibling sandbox containers on the host Docker daemon
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./chat-history.json:/app/chat-history.json
+    restart: unless-stopped
